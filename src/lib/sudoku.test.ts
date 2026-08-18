@@ -4,6 +4,7 @@ import {
   generateSolvedBoard,
   countSolutions,
   generatePuzzle,
+  generatePuzzleAsync,
   rateDifficulty,
   conflictsAt,
   isCompleteValidBoard,
@@ -84,6 +85,13 @@ for (const difficulty of ["easy", "medium", "hard"] as Difficulty[]) {
     const rank: Record<string, number> = { singles: 0, pairs: 1, guess: 2 };
     const ceiling = { easy: 0, medium: 1, hard: 2 }[difficulty];
     assert.ok(rank[tier] <= ceiling, `${difficulty} puzzle rated as tier "${tier}"`);
+  });
+
+  test(`generatePuzzleAsync (${difficulty}) — produces the exact same result as generatePuzzle for the same seed`, async () => {
+    const sync = generatePuzzle(difficulty, 55);
+    const async_ = await generatePuzzleAsync(difficulty, 55);
+    assert.deepEqual(async_.puzzle, sync.puzzle);
+    assert.deepEqual(async_.solution, sync.solution);
   });
 }
 

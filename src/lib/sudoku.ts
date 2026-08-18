@@ -293,3 +293,44 @@ export function generatePuzzle(difficulty: Difficulty, seed: number): GeneratedS
 
   return { puzzle, solution, difficulty, seed };
 }
+
+// Same algorithm as generatePuzzle (identical seed → identical result — see
+// the determinism test), but yields to the JS thread every few cells instead
+// of running the whole removal loop in one uninterrupted block. On a phone
+// (Hermes, no JIT) this loop is far slower than in Node/V8, and running it
+// solid froze the UI — the "Forging..." label and difficulty picker
+// couldn't repaint until generation finished. Chunking it doesn't reduce the
+// total work, but it lets the bridge process UI updates between chunks.
+export async function generatePuzzleAsync(difficulty: Difficulty, seed: number, yieldEvery = 6): Promise<GeneratedSudoku> {
+  const rng = mulberry32(seed);
+  const solution = generateSolvedBoard(rng);
+  const puzzle = [...solution];
+  const order = shuffled(
+    Array.from({ length: CELLS }, (_, i) => i),
+    rng
+  );
+  const targetRank = TIER_RANK[TARGET_TIER[difficulty]];
+
+  for (let idx = 0; idx < order.length; idx++) {
+    const i = order[idx];
+    if (puzzle[i] !== 0) {
+      const backup = puzzle[i];
+      puzzle[i] = 0;
+
+      if (countSolutions(puzzle, 2) !== 1) {
+        puzzle[i] = backup;
+      } else {
+        const { tier } = rateDifficulty(puzzle);
+        if (TIER_RANK[tier] > targetRank) {
+          puzzle[i] = backup;
+        }
+      }
+    }
+
+    if (idx % yieldEvery === yieldEvery - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  }
+
+  return { puzzle, solution, difficulty, seed };
+}

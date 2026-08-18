@@ -4,7 +4,7 @@ import { HelpCircle } from "lucide-react-native";
 import { useTheme } from "../theme";
 import { startPuzzle, type Puzzle } from "../data/puzzles";
 import { useSettingsStore, DIFFICULTIES } from "../store/settingsStore";
-import { generatePuzzle, type Difficulty } from "../lib/sudoku";
+import { generatePuzzleAsync, rateDifficulty, type Difficulty, type Tier } from "../lib/sudoku";
 import { FormModal } from "./FormModal";
 import { Chip } from "./Chip";
 import { PrimaryButton } from "./PrimaryButton";
@@ -18,7 +18,7 @@ export function NewPuzzleModal({
 }: {
   visible: boolean;
   onClose: () => void;
-  onStarted: (puzzle: Puzzle) => void;
+  onStarted: (puzzle: Puzzle, givens: number[], solution: number[], tier: Tier) => void;
 }) {
   const theme = useTheme();
   const defaultDifficulty = useSettingsStore((s) => s.defaultDifficulty);
@@ -32,14 +32,15 @@ export function NewPuzzleModal({
 
   async function submit() {
     setGenerating(true);
-    // Generation is CPU-bound and synchronous; yield one frame first so the
-    // "Forging..." label actually paints before the JS thread blocks on it.
-    await new Promise((resolve) => setTimeout(resolve, 16));
     const seed = Math.floor(Math.random() * 2 ** 31);
-    const { puzzle: givens } = generatePuzzle(difficulty, seed);
+    // Async + chunked so the "Forging..." label and difficulty picker stay
+    // responsive instead of the JS thread freezing solid for the whole
+    // generation pass (noticeably slower on-device than in Node/V8 tests).
+    const { puzzle: givens, solution } = await generatePuzzleAsync(difficulty, seed);
     const puzzle = await startPuzzle({ difficulty, seed, givens });
+    const { tier } = rateDifficulty(givens);
     setGenerating(false);
-    onStarted(puzzle);
+    onStarted(puzzle, givens, solution, tier);
   }
 
   return (

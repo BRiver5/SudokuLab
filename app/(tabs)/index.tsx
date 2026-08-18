@@ -18,7 +18,7 @@ import { HowToPlayModal } from "../../src/components/HowToPlayModal";
 import { SuccessBurst } from "../../src/components/SuccessBurst";
 import { haptics } from "../../src/services/haptics";
 import { getActivePuzzle, saveProgress, completePuzzle, type Puzzle } from "../../src/data/puzzles";
-import { generatePuzzle, rateDifficulty, type Tier } from "../../src/lib/sudoku";
+import { generatePuzzleAsync, rateDifficulty, type Tier } from "../../src/lib/sudoku";
 import { formatDuration } from "../../src/lib/format";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -43,7 +43,7 @@ export default function PlayScreen() {
   const load = useCallback(async () => {
     const active = await getActivePuzzle();
     if (active) {
-      const { puzzle: g, solution: s } = generatePuzzle(active.difficulty, active.seed);
+      const { puzzle: g, solution: s } = await generatePuzzleAsync(active.difficulty, active.seed);
       setPuzzleRow(active);
       setGivens(g);
       setSolution(s);
@@ -209,14 +209,13 @@ export default function PlayScreen() {
       <NewPuzzleModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        onStarted={(newPuzzle) => {
+        onStarted={(newPuzzle, g, s, t) => {
           setModalVisible(false);
-          const { puzzle: g, solution: s } = generatePuzzle(newPuzzle.difficulty, newPuzzle.seed);
           setPuzzleRow(newPuzzle);
           setGivens(g);
           setSolution(s);
           setBoard(newPuzzle.current);
-          setTier(rateDifficulty(g).tier);
+          setTier(t);
           setMistakes(0);
           setSelectedIndex(null);
           startedAtMs.current = Date.now();
