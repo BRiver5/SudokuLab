@@ -6,15 +6,18 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { getDb } from "../src/db/client";
 import { useTheme } from "../src/theme";
+import { useSettingsStore } from "../src/store/settingsStore";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const theme = useTheme();
+  const hydrate = useSettingsStore((s) => s.hydrate);
 
   useEffect(() => {
     getDb()
+      .then(() => hydrate())
       .then(() => setReady(true))
       .finally(() => SplashScreen.hideAsync().catch(() => {}));
   }, []);

@@ -1,18 +1,30 @@
 # SudokuLab
 
-**{{TAGLINE}}**
+**Every puzzle rated by the technique it actually takes to solve.**
 
-{{Один абзац о том, что делает приложение и для кого.}}
+SudokuLab generates sudoku puzzles right on your device — no two are ever
+the same. Difficulty isn't just "fewer starting numbers": a human-style
+solver rates each puzzle by which techniques it actually requires, from
+simple deduction up to real guesswork, and the generator removes cells
+until it hits exactly that target.
 
 ## Особенности
 
-- ...
+- Backtracking-генератор полного решения + brute-force проверка
+  единственности решения при удалении ячеек
+- "Человеческий" решатель (singles → pairs → pointing pairs) оценивает
+  сложность по реально нужной технике, не по числу подсказок
+- `TechniqueBadges` — отпечаток сложности паззла: какие техники
+  задействованы, а какие нет
+- Доска с подсветкой строки/столбца/бокса и всех клеток с тем же числом
+- Подсказки, счётчик ошибок, таймер
+- История решённых паззлов и статистика по сложности
 
 ## Стек
 
 - Expo SDK 54 + expo-router, TypeScript
 - `expo-sqlite` — вся persistence локально на устройстве, интернет не нужен
-- `expo-notifications` / `expo-haptics` — если приложение их использует
+- `expo-haptics` — фидбек на вводе/ошибке
 
 ## Запуск
 
@@ -26,14 +38,13 @@ npx expo start
 ## Структура проекта
 
 ```
-app/            expo-router экраны
+app/(tabs)/    Play, History, Stats, Settings
 src/
   theme/        палитра, типографика, отступы, анимации
   db/           expo-sqlite схема + миграции
-  data/         доступ к данным (замени items.example.ts)
-  services/     notifications, haptics
-  components/   переиспользуемые UI-примитивы
-  lib/          id, даты
+  data/         puzzles, settings
+  lib/          sudoku.ts (генератор + решатель, чистые функции + тесты), format, color
+  components/   UI-примитивы + SudokuBoard, NumberPad, TechniqueBadges, NewPuzzleModal
 tools/          генератор иконок, проверки, rename-скрипт
 ```
 

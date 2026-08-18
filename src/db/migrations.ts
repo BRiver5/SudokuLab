@@ -5,12 +5,21 @@ import type { SQLiteDatabase } from "expo-sqlite";
 // применённой ступени, миграции применяются последовательно от текущего значения.
 const migrations: string[] = [
   `
-  -- Миграция 1 — пример. Замени "items" на реальные сущности приложения
-  -- и удали этот комментарий вместе с примером ниже.
-  CREATE TABLE IF NOT EXISTS items (
+  CREATE TABLE IF NOT EXISTS puzzles (
     id TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL,
+    difficulty TEXT NOT NULL,
+    seed INTEGER NOT NULL,
+    current TEXT NOT NULL,
+    mistakes INTEGER NOT NULL DEFAULT 0,
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    duration_seconds INTEGER,
     created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
   );
   `,
 ];

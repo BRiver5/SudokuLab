@@ -1,36 +1,39 @@
 // Палитра приложения. Это единственный файл, где должны жить цветовые значения —
 // компоненты и экраны берут цвета только отсюда, магические hex-коды в JSX запрещены.
 //
-// ВАЖНО: при старте нового приложения из шаблона поменяй accent (и, если нужно,
-// background/surface) на свои — дизайн не должен повторяться от приложения к приложению,
-// даже если тема совпадает.
+// Акцент — приглушённый бордово-гранатовый (oxblood) #853240, hue ~350°.
+// Реестр уже плотный (30 записей), это самый широкий свободный разрыв на
+// момент выбора (25°, между VisionRest 339° и MeetingCost 4°) — дополнительно
+// отстроен от обоих холоднее/темнее/менее ярко, чем розово-красный VisionRest
+// и кирпичный MeetingCost. Холодный светло-серо-голубой фон — "чертёжная
+// бумага", контраст тёплой угольной теме WordSmith (предыдущее приложение).
 
 export const light = {
-  background: "#FFFFFF",
-  backgroundAlt: "#FAFAFA",
+  background: "#F9FAFB",
+  backgroundAlt: "#F0F3F6",
   surface: "#FFFFFF",
-  surfaceAlt: "#F2F2F2",
-  border: "#E5E5E5",
-  ink: "#1A1A1A",
-  inkMuted: "#6B6B6B",
-  inkFaint: "#A3A3A3",
+  surfaceAlt: "#EDF1F5",
+  border: "#DCE3EA",
+  ink: "#1E2530",
+  inkMuted: "#5C6B7A",
+  inkFaint: "#98A6B3",
   onAccent: "#FFFFFF",
-  accent: "#2F5DFF",
-  danger: "#E5484D",
+  accent: "#853240",
+  danger: "#D14343",
   success: "#2E9E5B",
 };
 
 export const dark = {
-  background: "#0E0E10",
-  backgroundAlt: "#141416",
-  surface: "#1B1B1E",
-  surfaceAlt: "#232326",
-  border: "#2C2C30",
-  ink: "#F2F2F2",
-  inkMuted: "#A3A3A9",
-  inkFaint: "#6B6B72",
+  background: "#14181D",
+  backgroundAlt: "#1A1F25",
+  surface: "#20262D",
+  surfaceAlt: "#282F37",
+  border: "#39424C",
+  ink: "#EEF2F6",
+  inkMuted: "#A6B2BE",
+  inkFaint: "#6E7A87",
   onAccent: "#FFFFFF",
-  accent: "#5B7CFF",
+  accent: "#C25E6E",
   danger: "#FF6B6F",
   success: "#3FBE79",
 };
